@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Discovered Devices</h1>
+        <p>Devices discovered from ARP cache and live ARP packets.</p>
+    </div>
+    <div class="actions">
+        <form method="POST" action="{{ url_for('scan_cache') }}">
+            <button type="submit" class="btn primary">Scan Again</button>
+        </form>
+        <form method="POST" action="{{ url_for('clear_devices_route') }}" data-confirm="Clear all discovered devices? This cannot be undone.">
+            <button type="submit" class="btn danger">Clear Devices</button>
+        </form>
+    </div>
+</header>
+
+<div class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>IP Address</th>
+                <th>MAC Address</th>
+                <th>Hostname</th>
+                <th>First Seen</th>
+                <th>Last Seen</th>
+                <th>Domain History</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if devices %}
+                {% for device in devices %}
+                <tr>
+                    <td>{{ device.id }}</td>
+                    <td>{{ device.ip }}</td>
+                    <td>{{ device.mac }}</td>
+                    <td>{{ device.hostname or '-' }}</td>
+                    <td>{{ device.first_seen }}</td>
+                    <td>{{ device.last_seen }}</td>
+                    <td><a class="btn small secondary" href="{{ url_for('device_domain_history', mac_address=device.mac) }}">Domain History</a></td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="7" class="empty">No devices discovered yet.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Network Scanner{% endblock %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Authorized Device Scanner</h1>
+        <p>Check common TCP ports on a device already discovered by this monitor.</p>
+    </div>
+</header>
+
+<div class="notice info">
+    Scan only devices and networks you own or are authorized to test. Targets must be IPv4 devices discovered by this monitor.
+</div>
+
+{% if scan_error %}
+<div class="notice danger-notice" role="alert">{{ scan_error }}</div>
+{% endif %}
+
+<div class="panel narrow">
+    <form method="POST" class="form-card">
+        <label for="target_ip">Discovered device</label>
+        <select id="target_ip" name="target_ip" required>
+            <option value="">Select a device</option>
+            {% for device in devices %}
+            <option value="{{ device.ip }}">{{ device.ip }} — {{ device.hostname or device.mac }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn primary" type="submit" {% if not devices %}disabled{% endif %}>Scan Common Ports</button>
+    </form>
+</div>
+
+{% if scan_results %}
+<div class="panel">
+    <div class="panel-head">
+        <h2>Scan Results</h2>
+    </div>
+    {% for target_ip, open_ports in scan_results.items() %}
+    <p><strong>Device:</strong> {{ target_ip }}</p>
+    {% if open_ports %}
+    <p><strong>Open common ports:</strong> {{ open_ports|join(', ') }}</p>
+    {% else %}
+    <p>No common ports responded as open.</p>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+

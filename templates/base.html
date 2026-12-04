@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart LAN Security Monitor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="sidebar">
+        <div class="brand">
+            <h2>🔍 LAN Monitor</h2>
+            <p>Security Guardian</p>
+        </div>
+        <ul>
+            <li><a href="/" class="{% if request.path in ['/', '/dashboard'] %}active{% endif %}">Dashboard</a></li>
+            <li><a href="/devices" class="{% if request.path == '/devices' %}active{% endif %}">Devices</a></li>
+            <li><a href="/scan" class="{% if request.path == '/scan' %}active{% endif %}">Scanner</a></li>
+            <li><a href="/domain-activity" class="{% if request.path.startswith('/domain-activity') or request.path.startswith('/device') %}active{% endif %}">DNS Activity</a></li>
+            <li><a href="/alerts" class="{% if request.path.startswith('/alerts') %}active{% endif %}">Alerts</a></li>
+            <li><a href="/awareness" class="{% if request.path == '/awareness' %}active{% endif %}">Awareness</a></li>
+            <li><a href="/settings" class="{% if request.path == '/settings' %}active{% endif %}">Settings</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+        <header class="topbar">
+            <div>
+                <h1>{% block title %}Network Sniffing Detection{% endblock %}</h1>
+                <p>{% block subtitle %}Monitor your LAN security{% endblock %}</p>
+            </div>
+            
+            <!-- Theme Toggle as small icon in top right -->
+            <button onclick="toggleTheme()" class="theme-toggle-btn" title="Toggle Light/Dark Mode">
+                🌗
+            </button>
+        </header>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

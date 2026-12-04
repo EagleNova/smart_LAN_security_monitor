@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Authorized Device Domain History</h1>
+        <p>DNS domain logs for devices on an authorized network.</p>
+    </div>
+    <div class="actions">
+        <form method="POST" action="{{ url_for('add_demo_domain_activity') }}">
+            <button type="submit" class="btn warning">Add Demo Records</button>
+        </form>
+        <form method="POST" action="{{ url_for('start_dns_monitor_route') }}">
+            <button type="submit" class="btn primary">Start DNS Monitor</button>
+        </form>
+        <form method="POST" action="{{ url_for('stop_dns_monitor_route') }}">
+            <button type="submit" class="btn secondary">Stop DNS Monitor</button>
+        </form>
+        <form method="POST" action="{{ url_for('start_dns_server_route') }}">
+            <button type="submit" class="btn primary">Start DNS Server</button>
+        </form>
+        <form method="POST" action="{{ url_for('stop_dns_server_route') }}">
+            <button type="submit" class="btn secondary">Stop DNS Server</button>
+        </form>
+        <form method="POST" action="{{ url_for('clear_domain_activity_route') }}" data-confirm="Clear all domain activity records? This cannot be undone.">
+            <button type="submit" class="btn danger">Clear Domain Activity</button>
+        </form>
+    </div>
+</header>
+
+<div class="notice info">
+    Use only on your own network or with permission. This feature shows DNS domain names such as google.com or youtube.com only. It does not steal browser history, full URLs, HTTPS content, passwords, cookies, messages, or private content.
+</div>
+
+<section class="status-box">
+    <div>
+        <strong>DNS Monitor Status:</strong>
+        {% if dns_state and dns_state.running %}
+            <span class="pill green">Running</span>
+        {% else %}
+            <span class="pill gray">Stopped</span>
+        {% endif %}
+    </div>
+    <div><strong>Packets Seen:</strong> {{ (dns_state and dns_state.packets_seen) or 0 }}</div>
+    <div><strong>Queries Saved:</strong> {{ (dns_state and dns_state.queries_saved) or 0 }}</div>
+    <div><strong>Last Error:</strong> {{ (dns_state and dns_state.last_error) or 'None' }}</div>
+</section>
+
+<section class="status-box">
+    <div>
+        <strong>DNS Server Status:</strong>
+        {% if dns_server_status == 'Running' %}
+            <span class="pill green">Running</span>
+        {% else %}
+            <span class="pill gray">Stopped</span>
+        {% endif %}
+    </div>
+    <div><strong>Last Error:</strong> {{ dns_server_last_error or 'None' }}</div>
+</section>
+
+<section class="cards">
+    <div class="card">
+        <p>Total Domain Requests</p>
+        <h2>{{ counts.total_dns_queries }}</h2>
+    </div>
+    <div class="card">
+        <p>Unique Domains</p>
+        <h2>{{ unique_domains }}</h2>
+    </div>
+    <div class="card">
+        <p>Top Domain Today</p>
+        <h2 class="domain-metric">{{ counts.top_domain_today or '-' }}</h2>
+    </div>
+</section>
+
+<section class="grid two">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Top Domains</h2>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Domain</th><th>Requests</th></tr>
+            </thead>
+            <tbody>
+                {% if top_domains %}
+                    {% for item in top_domains %}
+                    <tr>
+                        <td>{{ item.domain }}</td>
+                        <td>{{ item.count }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="2" class="empty">No DNS queries recorded yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Devices With Domain Activity</h2>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Device IP</th><th>MAC Address</th><th>Requests</th><th>Unique</th></tr>
+            </thead>
+            <tbody>
+                {% if device_summary %}
+                    {% for item in device_summary %}
+                    <tr>
+                        <td>{{ item.device_ip or '-' }}</td>
+                        <td>{{ item.device_mac or '-' }}</td>
+                        <td>{{ item.total_requests }}</td>
+                        <td>{{ item.unique_domains }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="4" class="empty">No device domain activity yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Recent Domain Activity</h2>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Device IP</th>
+                <th>MAC Address</th>
+                <th>Hostname</th>
+                <th>Domain</th>
+                <th>Query Type</th>
+                <th>Source</th>
+                <th>Network Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if activities %}
+                {% for activity in activities %}
+                <tr>
+                    <td>{{ activity.seen_at }}</td>
+                    <td>{{ activity.device_ip or '-' }}</td>
+                    <td>{{ activity.device_mac or '-' }}</td>
+                    <td>{{ activity.hostname or '-' }}</td>
+                    <td>{{ activity.domain }}</td>
+                    <td>{{ activity.query_type or '-' }}</td>
+                    <td>{{ activity.source or '-' }}</td>
+                    <td>{{ activity.network_name or '-' }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="8" class="empty">No domain activity recorded yet. Add demo records or start the DNS monitor on an authorized network.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

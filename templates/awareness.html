@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Network Scanning & Sniffing - Concepts & Prevention</h1>
+        <p>Use this page for your project viva/presentation explanation.</p>
+    </div>
+</header>
+
+<section class="lesson-grid">
+    <div class="lesson">
+        <h2>Network Scanning Concepts</h2>
+        <p>Scanning is the process of discovering hosts, open ports, and services on a network. It is the first step in both legitimate admin work and attacks.</p>
+    </div>
+    <div class="lesson">
+        <h2>Scanning Techniques</h2>
+        <ul>
+            <li>Host Discovery (Ping Sweep, ARP Scan)</li>
+            <li>Port Scanning (TCP SYN, Connect, UDP)</li>
+            <li>Service Version Detection</li>
+            <li>OS Fingerprinting</li>
+        </ul>
+    </div>
+    <div class="lesson">
+        <h2>Our Tool's Scanning Features</h2>
+        <ul>
+            <li>ARP Cache + Live ARP Monitoring</li>
+            <li>Scapy TCP SYN Port Scanning (New!)</li>
+            <li>Device IP ↔ MAC Mapping</li>
+        </ul>
+    </div>
+
+
+    <div class="lesson">
+        <h2>Network Sniffin?</h2>
+        <p>Network sniffing is capturing network packets to observe traffic. It can be used legally by admins for troubleshooting, but attackers may misuse it to steal unencrypted data.</p>
+    </div>
+    <div class="lesson">
+        <h2>Passive vs Active sniffing</h2>
+        <p>Passive sniffing only listens to traffic. Active sniffing may use techniques like ARP spoofing to redirect traffic through the attacker device.</p>
+    </div>
+    <div class="lesson">
+        <h2>Why ARP spoofing matters?</h2>
+        <p>ARP maps IP addresses to MAC addresses. If an attacker sends fake ARP replies, devices may send traffic to the wrong MAC address.</p>
+    </div>
+    <div class="lesson">
+        <h2>Detection Techniques & Our Tool</h2>
+        <ul>
+            <li>Gateway MAC change detection</li>
+            <li>Duplicate IP-to-MAC mapping detection</li>
+            <li>Same MAC used by many IP addresses</li>
+            <li>Wireshark CSV Import Support</li>
+            <li>High ARP traffic volume detection</li>
+        </ul>
+    </div>
+    <div class="lesson">
+        <h2>Prevention Techniques</h2>
+        <ul>
+            <li>Use HTTPS websites</li>
+            <li>Use WPA2/WPA3 secured Wi-Fi</li>
+            <li>Do not use unknown public Wi-Fi for sensitive logins</li>
+            <li>Use VPN on risky networks</li>
+            <li>Monitor ARP tables and network logs</li>
+        </ul>
+    </div>
+    <div class="lesson">
+        <h2>seful Wireshark Filters</h2>
+        <pre>arp
+http
+dns
+tcp port 80
+ip.addr == 192.168.1.x</pre>
+    </div>
+</section>
+{% endblock %}

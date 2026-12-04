@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Security Alerts</h1>
+        <p>Review suspicious events, track response status, and narrow results by severity.</p>
+    </div>
+    <div class="actions">
+        <form method="POST" action="{{ url_for('clear_alerts_route') }}" data-confirm="Clear all security alerts? This cannot be undone.">
+            <button type="submit" class="btn danger">Clear Alerts</button>
+        </form>
+    </div>
+</header>
+
+<div class="panel narrow">
+    <form method="GET" class="filter-grid">
+        <div>
+            <label for="alert-status-filter">Status</label>
+            <select id="alert-status-filter" name="status">
+                {% for value, label in [('all', 'All statuses'), ('new', 'New'), ('acknowledged', 'Acknowledged'), ('resolved', 'Resolved')] %}
+                <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="alert-severity-filter">Severity</label>
+            <select id="alert-severity-filter" name="severity">
+                {% for value, label in [('all', 'All severities'), ('critical', 'Critical'), ('high', 'High'), ('medium', 'Medium'), ('low', 'Low'), ('info', 'Info')] %}
+                <option value="{{ value }}" {% if filters.severity == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn primary" type="submit">Apply Filters</button>
+            <a class="btn secondary" href="{{ url_for('alerts') }}">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="panel">
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Severity</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>IP</th>
+                <th>MAC</th>
+                <th>Details</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alert in alerts %}
+            <tr>
+                <td>{{ alert.created_at }}</td>
+                <td><span class="severity {{ alert.severity }}">{{ alert.severity }}</span></td>
+                <td>{{ alert.alert_type }}</td>
+                <td><span class="alert-status {{ alert.status }}">{{ alert.status }}</span></td>
+                <td>{{ alert.ip or '-' }}</td>
+                <td>{{ alert.mac or '-' }}</td>
+                <td>{{ alert.details }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('update_alert_status_route', alert_id=alert.id) }}">
+                        <input type="hidden" name="filter_status" value="{{ filters.status }}">
+                        <input type="hidden" name="filter_severity" value="{{ filters.severity }}">
+                        {% if alert.status == 'new' %}
+                            <input type="hidden" name="status" value="acknowledged">
+                            <button class="btn small secondary" type="submit">Acknowledge</button>
+                        {% elif alert.status == 'acknowledged' %}
+                            <input type="hidden" name="status" value="resolved">
+                            <button class="btn small primary" type="submit">Resolve</button>
+                        {% else %}
+                            <input type="hidden" name="status" value="new">
+                            <button class="btn small secondary" type="submit">Reopen</button>
+                        {% endif %}
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="empty">No alerts match these filters.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

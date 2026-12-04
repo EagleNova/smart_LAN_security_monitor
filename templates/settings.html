@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Monitor Settings</h1>
+        <p>Set the trusted gateway IP and MAC address. This helps detect gateway spoofing.</p>
+    </div>
+</header>
+
+{% if message %}
+<div class="notice">{{ message }}</div>
+{% endif %}
+
+<div class="panel narrow">
+    <form method="POST" class="form-card">
+        <label>Trusted Gateway IP</label>
+        <input type="text" name="gateway_ip" value="{{ gateway_ip }}" placeholder="Example: 192.168.1.1">
+
+        <label>Trusted Gateway MAC</label>
+        <input type="text" name="gateway_mac" value="{{ gateway_mac }}" placeholder="Example: aa:bb:cc:11:22:33">
+
+        <label>Monitor Interface</label>
+        <select name="monitor_interface">
+            <option value="">Auto / Default</option>
+            {% for iface in interfaces %}
+                <option value="{{ iface }}" {% if iface == monitor_interface %}selected{% endif %}>{{ iface }}</option>
+            {% endfor %}
+        </select>
+
+        <button class="btn primary" type="submit">Save Settings</button>
+    </form>
+</div>
+
+<div class="panel narrow guide">
+    <h2>How to find gateway MAC?</h2>
+    <p>On Windows Command Prompt, run:</p>
+    <pre>arp -a</pre>
+    <p>Find your router IP, usually <strong>192.168.1.1</strong> or <strong>192.168.0.1</strong>, and copy its physical address/MAC.</p>
+</div>
+{% endblock %}

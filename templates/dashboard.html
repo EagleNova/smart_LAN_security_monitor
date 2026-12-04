@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Network Sniffing Detection Dashboard</h1>
+        <p>Monitor ARP activity, suspicious IP/MAC mapping, and possible sniffing-related behavior.</p>
+        <small id="dashboard-refresh-status" class="refresh-status" role="status" aria-live="polite">Connecting to live status…</small>
+    </div>
+    <div class="actions">
+        <form method="POST" action="{{ url_for('scan_cache') }}">
+            <button type="submit" class="btn secondary">Scan ARP Cache</button>
+        </form>
+        <form id="startMonitorForm" method="POST" action="{{ url_for('start_monitor') }}" {% if state.running %}hidden{% endif %}>
+            <button type="submit" class="btn primary">Start Live Monitor</button>
+        </form>
+        <form id="stopMonitorForm" method="POST" action="{{ url_for('stop_monitor_route') }}" {% if not state.running %}hidden{% endif %}>
+            <button type="submit" class="btn secondary">Stop Live Monitor</button>
+        </form>
+        <form method="POST" action="{{ url_for('demo_data') }}" data-confirm="Loading demo data replaces existing monitoring data. Continue?">
+            <button type="submit" class="btn warning">Load Demo Data</button>
+        </form>
+        <form method="POST" action="{{ url_for('clear_all_route') }}" data-confirm="Clear all devices, alerts, ARP history, and DNS query history? Settings will be kept. This cannot be undone.">
+            <button type="submit" class="btn danger">Clear All Data</button>
+        </form>
+    </div>
+</header>
+
+<section class="status-box">
+    <div>
+        <strong>Monitor Status:</strong>
+        {% if state.running %}
+            <span id="monitor-status" class="pill green">Running</span>
+        {% else %}
+            <span id="monitor-status" class="pill gray">Stopped</span>
+        {% endif %}
+    </div>
+    <div><strong>Packets Seen:</strong> <span id="monitor-packets">{{ state.packets_seen }}</span></div>
+    <div><strong>Last Error:</strong> <span id="monitor-last-error">{{ state.last_error or 'None' }}</span></div>
+</section>
+
+<section class="status-box">
+    <div>
+        <strong>DNS Monitor Status:</strong>
+        {% if dns_state and dns_state.running %}
+            <span id="dns-monitor-status" class="pill green">Running</span>
+        {% else %}
+            <span id="dns-monitor-status" class="pill gray">Stopped</span>
+        {% endif %}
+    </div>
+    <div><strong>DNS Packets Seen:</strong> <span id="dns-monitor-packets">{{ (dns_state and dns_state.packets_seen) or 0 }}</span></div>
+    <div><strong>DNS Queries Saved:</strong> <span id="dns-monitor-queries">{{ (dns_state and dns_state.queries_saved) or 0 }}</span></div>
+    <div><strong>Last Error:</strong> <span id="dns-monitor-last-error">{{ (dns_state and dns_state.last_error) or 'None' }}</span></div>
+</section>
+
+<section class="status-box">
+    <div>
+        <strong>DNS Server Status:</strong>
+        {% if dns_server_status == 'Running' %}
+            <span id="dns-server-status" class="pill green">Running</span>
+        {% else %}
+            <span id="dns-server-status" class="pill gray">Stopped</span>
+        {% endif %}
+    </div>
+    <div><strong>Last Error:</strong> <span id="dns-server-last-error">{{ dns_server_last_error or 'None' }}</span></div>
+</section>
+
+<section class="cards">
+    <div class="card">
+        <p>Total Devices</p>
+        <h2 id="total-devices">{{ counts.total_devices }}</h2>
+    </div>
+    <div class="card">
+        <p>Total Alerts</p>
+        <h2 id="total-alerts">{{ counts.total_alerts }}</h2>
+    </div>
+    <div class="card danger">
+        <p>High/Critical Alerts</p>
+        <h2 id="high-alerts">{{ counts.high_alerts }}</h2>
+    </div>
+    <div class="card">
+        <p>New Alerts</p>
+        <h2 id="new-alerts">{{ counts.new_alerts }}</h2>
+    </div>
+    <div class="card">
+        <p>Total DNS Queries Today</p>
+        <h2 id="total-dns-today">{{ counts.total_dns_queries_today }}</h2>
+    </div>
+    <div class="card">
+        <p>Top Domain Today</p>
+        <h2 id="top-domain-today" class="domain-metric">{{ counts.top_domain_today or '-' }}</h2>
+    </div>
+</section>
+
+
+<section class="grid two">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>DNS Activity Trend (Last 7 Days)</h2>
+        </div>
+        <canvas id="dnsTrendChart" height="120"></canvas>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Alert Severity Distribution</h2>
+        </div>
+        <canvas id="alertPieChart" height="120"></canvas>
+    </div>
+</section>
+
+
+<section class="grid two">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Latest Alerts</h2>
+            <a href="{{ url_for('alerts') }}">View all</a>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Time</th><th>Severity</th><th>Type</th><th>IP</th></tr>
+            </thead>
+            <tbody>
+                {% if alerts %}
+                    {% for alert in alerts %}
+                    <tr>
+                        <td>{{ alert.created_at }}</td>
+                        <td><span class="severity {{ alert.severity }}">{{ alert.severity }}</span></td>
+                        <td>{{ alert.alert_type }}</td>
+                        <td>{{ alert.ip }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="4" class="empty">No alerts yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Recent Devices</h2>
+            <a href="{{ url_for('devices') }}">View all</a>
+        </div>
+        <table>
+            <thead>
+                <tr><th>IP</th><th>MAC</th><th>Last Seen</th></tr>
+            </thead>
+            <tbody>
+                {% if devices %}
+                    {% for device in devices %}
+                    <tr>
+                        <td>{{ device.ip }}</td>
+                        <td>{{ device.mac }}</td>
+                        <td>{{ device.last_seen }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="3" class="empty">No devices found. Click Scan ARP Cache.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dnsTrendChart = new Chart(document.getElementById('dnsTrendChart'), {
+        type: 'line',
+        data: {
+            labels: {{ counts.dns_trend_labels | default([], true) | tojson }},
+            datasets: [{
+                label: 'DNS Queries',
+                data: {{ counts.dns_trend_values | default([], true) | tojson }},
+                borderColor: '#22c55e',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    const alertPieChart = new Chart(document.getElementById('alertPieChart'), {
+        type: 'pie',
+        data: {
+            labels: {{ counts.alert_severity_labels | default([], true) | tojson }},
+            datasets: [{
+                data: {{ counts.alert_severity_values | default([], true) | tojson }},
+                backgroundColor: ['#64748b', '#22c55e', '#eab308', '#ef4444', '#b91c1c']
+            }]
+        },
+        options: { responsive: true }
+    });
+    window.dashboardCharts = { dnsTrendChart, alertPieChart };
+});
+</script>
+
+{% endblock %}

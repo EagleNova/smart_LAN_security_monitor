@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Device Domain History</h1>
+        <p>DNS domain names requested by this device on an authorized network.</p>
+    </div>
+    <div class="actions">
+        <a class="btn primary" href="{{ export_url }}">Export CSV</a>
+        <a class="btn secondary" href="{{ url_for('domain_activity') }}">Back to Domain Activity</a>
+    </div>
+</header>
+
+<div class="notice info">
+    This page shows DNS domain activity only. It does not show full URLs, page content, passwords, messages, or private browsing data.
+</div>
+
+<section class="cards">
+    <div class="card">
+        <p>Device IP</p>
+        <h2 class="domain-metric">{{ latest_ip or '-' }}</h2>
+    </div>
+    <div class="card">
+        <p>MAC Address</p>
+        <h2 class="domain-metric">{{ mac_address }}</h2>
+    </div>
+    <div class="card">
+        <p>Hostname</p>
+        <h2 class="domain-metric">{{ hostname or '-' }}</h2>
+    </div>
+    <div class="card">
+        <p>Total Requests</p>
+        <h2>{{ total_requests }}</h2>
+    </div>
+    <div class="card">
+        <p>Unique Domains</p>
+        <h2>{{ unique_domains }}</h2>
+    </div>
+    <div class="card">
+        <p>First Domain Seen</p>
+        <h2 class="domain-metric">
+            {% if first_activity %}
+                {{ first_activity.domain }}<br>{{ first_activity.seen_at }}
+            {% else %}
+                -
+            {% endif %}
+        </h2>
+    </div>
+    <div class="card">
+        <p>Last Domain Seen</p>
+        <h2 class="domain-metric">
+            {% if last_activity %}
+                {{ last_activity.domain }}<br>{{ last_activity.seen_at }}
+            {% else %}
+                -
+            {% endif %}
+        </h2>
+    </div>
+</section>
+
+<div class="panel narrow">
+    <form method="GET" class="filter-grid">
+        <div>
+            <label>Search Domain</label>
+            <input type="text" name="search_domain" value="{{ filters.search_domain }}" placeholder="Example: google.com">
+        </div>
+        <div>
+            <label>Date From</label>
+            <input type="date" name="date_from" value="{{ filters.date_from }}">
+        </div>
+        <div>
+            <label>Date To</label>
+            <input type="date" name="date_to" value="{{ filters.date_to }}">
+        </div>
+        <div>
+            <label>Network Profile</label>
+            <select name="network_profile">
+                <option value="">All networks</option>
+                {% if network_profiles %}
+                    {% for profile in network_profiles %}
+                        <option value="{{ profile }}" {% if profile == filters.network_profile %}selected{% endif %}>{{ profile }}</option>
+                    {% endfor %}
+                {% endif %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn primary" type="submit">Apply Filters</button>
+            <a class="btn secondary" href="{{ url_for('device_domain_history', mac_address=mac_address) }}">Reset</a>
+        </div>
+    </form>
+</div>
+
+{% if unlinked_dns_client_ips %}
+<div class="panel">
+    <div class="panel-head">
+        <h2>Unlinked DNS Client IPs</h2>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>DNS Client IP</th>
+                <th>Requests</th>
+                <th>Sample Domains</th>
+                <th>Link</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in unlinked_dns_client_ips %}
+            <tr>
+                <td>{{ item.device_ip }}</td>
+                <td>{{ item.request_count }}</td>
+                <td>{{ item.sample_domains or '-' }}</td>
+                <td>
+                    {% if device %}
+                    <form method="POST" action="{{ url_for('link_dns_ip_to_device', device_id=device.id) }}">
+                        <input type="hidden" name="dns_ip" value="{{ item.device_ip }}">
+                        <button class="btn small primary" type="submit">Link to this device</button>
+                    </form>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Device DNS Match Debug</h2>
+    </div>
+    <table>
+        <tbody>
+            <tr><th>Selected Device ID</th><td>{{ debug_info.selected_device_id or '-' }}</td></tr>
+            <tr><th>Selected Device IP</th><td>{{ debug_info.selected_device_ip or '-' }}</td></tr>
+            <tr><th>Selected Device MAC</th><td>{{ debug_info.selected_device_mac or '-' }}</td></tr>
+            <tr><th>Selected Hostname</th><td>{{ debug_info.selected_hostname or '-' }}</td></tr>
+            <tr><th>Known Device IPs</th><td>{{ debug_info.known_ips|join(', ') or '-' }}</td></tr>
+            <tr><th>Linked DNS IP Aliases</th><td>{{ debug_info.alias_ips|join(', ') or '-' }}</td></tr>
+            <tr><th>Total DNS Records In Database</th><td>{{ debug_info.total_dns_records }}</td></tr>
+            <tr><th>Records Matched By IP</th><td>{{ debug_info.matched_by_ip }}</td></tr>
+            <tr><th>Records Matched By MAC</th><td>{{ debug_info.matched_by_mac }}</td></tr>
+            <tr><th>Records Matched By Hostname</th><td>{{ debug_info.matched_by_hostname }}</td></tr>
+            <tr><th>Records Matched By Alias</th><td>{{ debug_info.matched_by_alias }}</td></tr>
+            <tr><th>Final Matched Records Before Filters</th><td>{{ debug_info.matched_before_filters }}</td></tr>
+            <tr><th>Final Matched Records After Filters</th><td>{{ debug_info.matched_after_filters }}</td></tr>
+            <tr><th>Unlinked DNS Client IPs</th><td>{{ debug_info.unlinked_dns_client_ips }}</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<section class="grid two">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Most Visited Domains</h2>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Domain</th><th>Requests</th></tr>
+            </thead>
+            <tbody>
+                {% if top_domains %}
+                    {% for item in top_domains %}
+                    <tr>
+                        <td>{{ item.domain }}</td>
+                        <td>{{ item.count }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="2" class="empty">No matching domain activity.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Activity By Date</h2>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Date</th><th>Requests</th></tr>
+            </thead>
+            <tbody>
+                {% if activity_by_date %}
+                    {% for item in activity_by_date %}
+                    <tr>
+                        <td>{{ item.activity_date or '-' }}</td>
+                        <td>{{ item.count }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr><td colspan="2" class="empty">No matching activity dates.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Domains Requested By This Device</h2>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Domain</th>
+                <th>Device IP</th>
+                <th>MAC Address</th>
+                <th>Hostname</th>
+                <th>Query Type</th>
+                <th>Source</th>
+                <th>Network Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if activities %}
+                {% for activity in activities %}
+                <tr>
+                    <td>{{ activity.seen_at }}</td>
+                    <td>{{ activity.domain }}</td>
+                    <td>{{ activity.device_ip or '-' }}</td>
+                    <td>{{ activity.device_mac or '-' }}</td>
+                    <td>{{ activity.hostname or '-' }}</td>
+                    <td>{{ activity.query_type or '-' }}</td>
+                    <td>{{ activity.source or '-' }}</td>
+                    <td>{{ activity.network_name or '-' }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr><td colspan="8" class="empty">No domain activity matches these filters.</td></tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

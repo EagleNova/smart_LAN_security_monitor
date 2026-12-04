@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>Device Domain History</h1>
+        <p>DNS domain requests associated with this discovered device.</p>
+    </div>
+    <a class="btn secondary" href="{{ url_for('domain_activity') }}">Back to Domain Activity</a>
+</header>
+
+<div class="notice info">
+    This feature monitors DNS requests only. It can show domain names such as google.com or youtube.com, but it cannot show full HTTPS page URLs, passwords, messages, or private content. It shows domain names only, not full browsing history.
+</div>
+
+<section class="cards">
+    <div class="card">
+        <p>Device MAC</p>
+        <h2 class="domain-metric">{{ mac_address }}</h2>
+    </div>
+    <div class="card">
+        <p>Latest IP</p>
+        <h2 class="domain-metric">{{ latest_ip or '-' }}</h2>
+    </div>
+    <div class="card">
+        <p>Hostname</p>
+        <h2 class="domain-metric">{{ hostname or '-' }}</h2>
+    </div>
+    <div class="card">
+        <p>Total Domain Requests</p>
+        <h2>{{ total_requests }}</h2>
+    </div>
+    <div class="card">
+        <p>Unique Domains</p>
+        <h2>{{ unique_domains }}</h2>
+    </div>
+</section>
+
+<div class="panel">
+    <div class="panel-head">
+        <h2>Domains Visited By This Device</h2>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Domain</th>
+                <th>Device IP</th>
+                <th>Query Type</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for query in queries %}
+            <tr>
+                <td>{{ query.seen_at }}</td>
+                <td>{{ query.domain }}</td>
+                <td>{{ query.device_ip }}</td>
+                <td>{{ query.query_type or '-' }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="empty">No DNS domain requests recorded for this device.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

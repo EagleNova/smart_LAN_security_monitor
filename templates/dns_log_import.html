@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="topbar">
+    <div>
+        <h1>DNS Log Import</h1>
+        <p>Import authorized DNS log CSV exports into device domain activity.</p>
+    </div>
+    <a class="btn secondary" href="{{ url_for('domain_activity') }}">Domain Activity</a>
+</header>
+
+<div class="notice info">
+    Export DNS logs from your router, Pi-hole, AdGuard Home, or Wireshark as CSV, then upload here. Use only on your own network or with permission. This imports DNS domain names only and does not capture passwords, cookies, messages, HTTPS content, or private data.
+</div>
+
+{% if error %}
+<div class="notice danger-notice">{{ error }}</div>
+{% endif %}
+
+{% if summary and not error %}
+<section class="cards">
+    <div class="card">
+        <p>Total Rows Read</p>
+        <h2>{{ summary.total_rows }}</h2>
+    </div>
+    <div class="card">
+        <p>DNS Rows Found</p>
+        <h2>{{ summary.dns_rows_found }}</h2>
+    </div>
+    <div class="card">
+        <p>Records Imported</p>
+        <h2>{{ summary.records_imported }}</h2>
+    </div>
+    <div class="card">
+        <p>Skipped Rows</p>
+        <h2>{{ summary.skipped_rows }}</h2>
+    </div>
+    <div class="card">
+        <p>Unique Devices</p>
+        <h2>{{ summary.unique_devices }}</h2>
+    </div>
+    <div class="card">
+        <p>Unique Domains</p>
+        <h2>{{ summary.unique_domains }}</h2>
+    </div>
+</section>
+
+<div class="notice">
+    Import complete. <a href="{{ url_for('domain_activity') }}">View Domain Activity</a>
+</div>
+
+{% if summary.sample_imported_domains %}
+<div class="panel">
+    <div class="panel-head">
+        <h2>Sample Imported Domains</h2>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Domain</th></tr>
+        </thead>
+        <tbody>
+            {% for domain in summary.sample_imported_domains %}
+            <tr><td>{{ domain }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<section class="grid two">
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Skipped Reason Counts</h2>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Reason</th><th>Rows</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>No Info column</td><td>{{ summary.skipped_reason_counts.no_info_column }}</td></tr>
+                <tr><td>Not DNS</td><td>{{ summary.skipped_reason_counts.not_dns }}</td></tr>
+                <tr><td>No domain found</td><td>{{ summary.skipped_reason_counts.no_domain_found }}</td></tr>
+                <tr><td>Duplicate</td><td>{{ summary.skipped_reason_counts.duplicate }}</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head">
+            <h2>Import Preview</h2>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Time</th><th>Device IP</th><th>Domain</th><th>Type</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for record in summary.preview_records %}
+                <tr>
+                    <td>{{ record.seen_at }}</td>
+                    <td>{{ record.device_ip or '-' }}</td>
+                    <td>{{ record.domain }}</td>
+                    <td>{{ record.query_type or '-' }}</td>
+                    <td>{{ record.status }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="empty">No records were parsed for preview.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% if summary.records_imported == 0 and summary.sample_skipped_rows %}
+<div class="panel">
+    <div class="panel-head">
+        <h2>Sample Skipped Rows</h2>
+    </div>
+    <table>
+        <thead>
+            <tr><th>Row</th><th>Reason</th><th>Info</th></tr>
+        </thead>
+        <tbody>
+            {% for row in summary.sample_skipped_rows %}
+            <tr>
+                <td>{{ row.row }}</td>
+                <td>{{ row.reason }}</td>
+                <td>{{ row.info or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endif %}
+
+<div class="panel narrow">
+    <form method="POST" enctype="multipart/form-data" class="form-card">
+        <label>DNS Log CSV File</label>
+        <input type="file" name="dns_log" accept=".csv" required>
+
+        <label>Network Name</label>
+        <input type="text" name="network_name" placeholder="Example: Home LAN or Office Wi-Fi">
+
+        <button class="btn primary" type="submit">Import DNS Log</button>
+    </form>
+</div>
+
+<div class="panel narrow guide">
+    <h2>Supported columns</h2>
+    <p>The importer looks for flexible headers including Time, Timestamp, Date, Client, Client IP, Device IP, Source, Source IP, MAC, Hostname, Domain, Query, Requested Domain, Status, and Wireshark fields such as No., Source, Destination, Protocol, Length, and Info.</p>
+</div>
+{% endblock %}
