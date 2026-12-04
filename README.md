@@ -1,7 +1,7 @@
 <<<<<<< HEAD
 # Smart LAN Security Monitor
 
-A defensive cybersecurity project for studying network scanning, network sniffing concepts, Wireshark, and sniffing detection techniques for educational purpose.
+Smart LAN Security Monitor is an educational, defensive Python and Flask application for monitoring authorized local networks. It discovers LAN devices, flags suspicious ARP activity associated with spoofing, records DNS query metadata, imports Wireshark DNS CSV logs, and presents alerts, devices, and domain history in a dashboard. Common-port checks are limited to discovered private IPv4 devices.
 
 ## Features
 
