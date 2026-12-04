@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Smart LAN Security Monitor
 
 A defensive cybersecurity project for studying network scanning, network sniffing concepts, Wireshark, and sniffing detection techniques for educational purpose.
@@ -85,3 +86,7 @@ ip.addr == 192.168.1.5
 
 This system monitors ARP traffic and device mappings in a LAN. Sniffing attacks often use ARP spoofing to redirect traffic through an attacker machine. The project detects possible sniffing-related behavior by comparing the trusted gateway MAC address with observed ARP packets and identifying suspicious IP/MAC changes.
 
+=======
+# smart_LAN_security_monitor
+A defensive Python/Flask LAN monitor for device discovery, ARP spoofing indicators, DNS metadata logging, and Wireshark log imports with an interactive dashboard for alerts and device history. Built for education and authorized networks.
+>>>>>>> origin/main
